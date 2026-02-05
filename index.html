@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClawLaw — Agent governance for automation that ships</title>
+  <meta name="description" content="ClawLaw adds approvals, audit trails, and policies to OpenClaw-style agents so teams can move fast without breaking things." />
+  <meta name="theme-color" content="#0b1220" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="ClawLaw" />
+  <meta property="og:description" content="Agent governance for automation that ships: approvals, audit trails, and policies for OpenClaw-style agents." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://clawlaw.ai/" />
+
+  <!-- Minimal, fast styling. No build step. -->
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: rgba(255,255,255,0.06);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.68);
+      --border: rgba(255,255,255,0.14);
+      --accent: #7c5cff;
+      --accent2: #22d3ee;
+      --good: #34d399;
+      --shadow: 0 16px 60px rgba(0,0,0,0.45);
+      --radius: 16px;
+      --max: 1080px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(124, 92, 255, 0.28), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(34, 211, 238, 0.18), transparent 55%),
+        radial-gradient(900px 600px at 50% 85%, rgba(52, 211, 153, 0.14), transparent 60%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 28px 18px 72px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 4px rgba(124,92,255,0.18);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .hero {
+      margin-top: 22px;
+      padding: 34px 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.04);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero:before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: radial-gradient(900px 300px at 20% 0%, rgba(124,92,255,0.22), transparent 55%);
+      pointer-events: none;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.18);
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 16px 0 10px;
+      font-size: clamp(34px, 4vw, 56px);
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .sub {
+      margin: 0;
+      max-width: 70ch;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .cta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border: 1px solid rgba(124,92,255,0.6);
+      background: linear-gradient(135deg, rgba(124,92,255,0.85), rgba(34,211,238,0.5));
+      box-shadow: 0 10px 30px rgba(124,92,255,0.25);
+    }
+
+    .btn:hover { filter: brightness(1.06); text-decoration: none; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .card {
+      grid-column: span 6;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.035);
+      padding: 18px 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .card p { margin: 0; color: var(--muted); }
+
+    .list {
+      margin: 10px 0 0;
+      padding: 0 0 0 18px;
+      color: var(--muted);
+    }
+
+    .list li { margin: 6px 0; }
+
+    .section {
+      margin-top: 22px;
+      padding: 20px 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .how {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .step {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.12);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      background: rgba(124,92,255,0.18);
+      border: 1px solid rgba(124,92,255,0.35);
+      margin-bottom: 10px;
+    }
+
+    footer {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: rgba(255,255,255,0.55);
+      font-size: 13px;
+    }
+
+    .tiny {
+      font-family: var(--mono);
+      opacity: 0.85;
+    }
+
+    details {
+      margin-top: 10px;
+      color: rgba(255,255,255,0.62);
+    }
+
+    summary { cursor: pointer; }
+
+    @media (max-width: 860px) {
+      .card { grid-column: span 12; }
+      .how { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand" aria-label="ClawLaw">
+        <span class="dot" aria-hidden="true"></span>
+        <span>ClawLaw</span>
+        <span class="pill">Agent governance</span>
+      </div>
+      <div class="pill" title="Cloudflare Pages-ready (no build)">Static site • no build step</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-label="Hero">
+        <div class="kicker">Approvals • Audit Trails • Policies</div>
+        <h1>Agent governance for automation that ships.</h1>
+        <p class="sub">
+          ClawLaw adds approvals, audit trails, and policies to OpenClaw-style agents —
+          so teams can move fast without breaking things.
+        </p>
+
+        <div class="cta">
+          <a class="btn primary" href="#waitlist">Join the waitlist</a>
+          <a class="btn" href="mailto:hello@clawlaw.ai?subject=ClawLaw%20early%20access">Request early access</a>
+        </div>
+
+        <div class="grid" aria-label="Key points">
+          <div class="card">
+            <h3>Approvals that scale</h3>
+            <p>Agents propose actions. Humans approve what matters. Everything is logged.</p>
+            <ul class="list">
+              <li>Review-before-send / review-before-click</li>
+              <li>Diffs, artifacts, and context attached automatically</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Policies + guardrails</h3>
+            <p>Make “safe by default” the standard — across tools, data, and channels.</p>
+            <ul class="list">
+              <li>Allow/deny scopes, rate limits, cost caps</li>
+              <li>Clear audit trails for every automated decision</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Problem">
+        <h2>The problem</h2>
+        <p class="sub" style="margin:0; font-size:16px;">
+          Agents are getting powerful — but teams still need answers:
+        </p>
+        <ul class="list">
+          <li>Who approved this action?</li>
+          <li>What exactly changed, and why?</li>
+          <li>Can we enforce boundaries (data, tools, external actions, spend)?</li>
+          <li>Can we roll back safely?</li>
+        </ul>
+      </section>
+
+      <section class="section" aria-label="How it works">
+        <h2>How it works</h2>
+        <div class="how">
+          <div class="step">
+            <div class="num">1</div>
+            <strong>Propose</strong>
+            <p class="sub" style="margin:6px 0 0; font-size:14px;">Agent drafts actions + diffs with supporting artifacts.</p>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <strong>Gate</strong>
+            <p class="sub" style="margin:6px 0 0; font-size:14px;">Policies enforce what’s allowed and what requires approval.</p>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <strong>Execute + Audit</strong>
+            <p class="sub" style="margin:6px 0 0; font-size:14px;">Approved actions run with full logging and rollback support.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="waitlist" aria-label="Waitlist">
+        <h2>Join the waitlist</h2>
+        <p class="sub" style="margin:0; font-size:16px;">
+          Want early access? For now, just email us with your use case.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="mailto:hello@clawlaw.ai?subject=ClawLaw%20waitlist&body=Use%20case%3A%20%0A%0ATools%20in%20scope%3A%20%0A%0AApproval%20requirements%3A%20%0A">Email to join</a>
+          <a class="btn" href="#" onclick="navigator.clipboard.writeText('hello@clawlaw.ai'); return false;">Copy email</a>
+        </div>
+
+        <details>
+          <summary class="tiny">Optional easter egg</summary>
+          <p class="tiny">
+            In the criminal justice system, agentic offenses are considered especially heinous.
+            In ClawLaw, the dedicated detectives who investigate these violations are members of an elite squad.
+          </p>
+        </details>
+      </section>
+
+      <footer>
+        <div>© <span id="y"></span> ClawLaw.ai</div>
+        <div class="tiny">Built for OpenClaw-style automation.</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById('y').textContent = String(new Date().getFullYear());
+  </script>
+</body>
+</html>
